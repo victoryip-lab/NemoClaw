@@ -151,6 +151,21 @@ network_policies:
       - { path: /usr/local/bin/openclaw }
       - { path: /usr/local/bin/npm }
 
+  # ── Web search — Brave Search API for agent web search capability ──
+  # GET-only, restricted to openclaw binary.
+  brave_search:
+    name: brave_search
+    endpoints:
+      - host: api.search.brave.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        tls: terminate
+        rules:
+          - allow: { method: GET, path: "/**" }
+    binaries:
+      - { path: /usr/local/bin/openclaw }
+
   # ── Messaging — pre-allowed for agent notifications ────────────
   # Telegram Bot API is open by default so the agent can send
   # notifications and respond to chats without triggering approval.

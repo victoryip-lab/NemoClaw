@@ -49,6 +49,7 @@ function tgApi(method, body) {
         hostname: "api.telegram.org",
         path: `/bot${TOKEN}/${method}`,
         method: "POST",
+        family: 4, // Force IPv4 — Node.js v20 Happy Eyeballs fails when IPv6 is unreachable
         headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) },
       },
       (res) => {
@@ -99,7 +100,7 @@ function runAgentInSandbox(message, sessionId) {
     require("fs").writeFileSync(confPath, sshConfig);
 
     const escaped = message.replace(/'/g, "'\\''");
-    const cmd = `export NVIDIA_API_KEY='${API_KEY}' && nemoclaw-start openclaw agent --agent main --local -m '${escaped}' --session-id 'tg-${sessionId}'`;
+    const cmd = `export NVIDIA_API_KEY='${API_KEY}' && openclaw agent --agent main --local -m '${escaped}' --session-id 'tg-${sessionId}'`;
 
     const proc = spawn("ssh", ["-T", "-F", confPath, `openshell-${SANDBOX}`, cmd], {
       timeout: 120000,
